@@ -78,7 +78,7 @@ def deletingfile():
         readfileandfolder()
         name = input("Enter File Name To Delete :- ")
         p = Path(name)
-        if p.exists and p.is_file():
+        if p.exists() and p.is_file():
             os.remove(p)
 
             print("FILE DELETED SUCCESSFULLY") 
