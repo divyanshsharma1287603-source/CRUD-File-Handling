@@ -1,110 +1,165 @@
-# CRUD File Handeling
+import streamlit as st
 from pathlib import Path
 import os
 
-def readfileandfolder():
-    path = Path(".")
-    items = list(path.rglob("*"))
-    for i, items in enumerate(items):
-        print(f"{i+1} : {items}")
+st.set_page_config(page_title="CRUD File Handling", page_icon="📁")
 
-def createfile():
-    try:
-        readfileandfolder()
-        name = input("Enter Your File Name : ")
-        p = Path(name)
-        if not p.exists():
-            with open(p,"w") as fs:
-                data = input("Enter what you want to write :- ")
-                fs.write(data)
-            print("FILE CREATED SUCCESSFULLY")
+BASE_DIR = Path(".")  # Current folder
+
+st.title("📁 CRUD File Handling")
+
+# Function to list files
+def list_files():
+    files = [f for f in BASE_DIR.iterdir() if f.is_file()]
+    return files
+
+# Sidebar Menu
+menu = st.sidebar.radio(
+    "Choose Operation",
+    ["Browse", "Create", "Read", "Update", "Delete"]
+)
+
+# ---------------- Browse ----------------
+if menu == "Browse":
+    st.header("Browse Files")
+
+    files = list_files()
+
+    if files:
+        for f in files:
+            st.write("📄", f.name)
+    else:
+        st.info("No files found.")
+
+# ---------------- Create ----------------
+elif menu == "Create":
+
+    st.header("Create File")
+
+    filename = st.text_input("Enter File Name")
+    content = st.text_area("Enter Content")
+
+    if st.button("Create File"):
+
+        if filename == "":
+            st.warning("Please enter a file name.")
+
         else:
-            print("File Already Exists")
+            p = Path(filename)
 
-    except Exception as err :
-        print(f"An Error Occured as {err}")  
+            if p.exists():
+                st.error("File already exists.")
 
+            else:
+                p.write_text(content, encoding="utf-8")
+                st.success("File Created Successfully")
 
-def readfile():
-    try:
-        readfileandfolder()
-        name = input("Enter Which File You Want To Open : ")
-        p = Path(name)
+# ---------------- Read ----------------
+elif menu == "Read":
+
+    st.header("Read File")
+
+    filename = st.text_input("Enter File Name")
+
+    if st.button("Read File"):
+
+        p = Path(filename)
+
         if p.exists() and p.is_file():
-            with open(p , "r") as fs:
-                data = fs.read()
-                print(data)
-            print(" FILE READED SUCCESSFULLY")
+
+            data = p.read_text(encoding="utf-8")
+
+            st.success("File Read Successfully")
+
+            st.text_area("Content", data, height=250)
 
         else:
-            print("The File Doesn't Exists :- ")    
-    
-    except Exception as err:
-        print(f" An Error Occured as {err}")
+            st.error("File does not exist.")
 
-def updatingfile():
-    try:
-        readfileandfolder()
-        name = input("Enter File Name :- ")
-        p = Path(name)
-        if p.exists() and p.is_file():
-            print("Press 1 For Rename File")
-            print("Press 2 For Add Data In File")
-            print("Press 3 For Change Data In File")
+# ---------------- Update ----------------
+elif menu == "Update":
 
-            res = int(input("Enter Your Response :- "))
-            if res == 1:
-                name2 = input("Tell Your New File Name :- ")
-                p2 = Path(name2)
-                p.rename(p2)
-        
-            if res == 2:
-                with open(p, "w") as fs:
-                    data = input("Enter New To Add :- ")
-                    fs.write(data)
+    st.header("Update File")
 
-            if res == 3:
-                with open(p, "a") as fs:
-                    data = input("Enter Data To Add :- ")
-                    fs.write(" " + data)      
+    filename = st.text_input("Enter File Name")
 
-            print("FILE UPDATED SUCCESSFULLY")
-    except Exception as err:
-        print(f"An Error Occured As {err}")
+    option = st.radio(
+        "Choose Update Operation",
+        ["Rename File", "Replace Content", "Append Content"]
+    )
 
+    if option == "Rename File":
 
-def deletingfile():
-    try:
-        readfileandfolder()
-        name = input("Enter File Name To Delete :- ")
-        p = Path(name)
-        if p.exists() and p.is_file():
+        new_name = st.text_input("New File Name")
+
+        if st.button("Rename"):
+
+            p = Path(filename)
+
+            if p.exists():
+
+                p.rename(new_name)
+
+                st.success("File Renamed Successfully")
+
+            else:
+
+                st.error("File not found.")
+
+    elif option == "Replace Content":
+
+        new_content = st.text_area("New Content")
+
+        if st.button("Replace"):
+
+            p = Path(filename)
+
+            if p.exists():
+
+                p.write_text(new_content, encoding="utf-8")
+
+                st.success("Content Replaced Successfully")
+
+            else:
+
+                st.error("File not found.")
+
+    elif option == "Append Content":
+
+        append_data = st.text_area("Content to Append")
+
+        if st.button("Append"):
+
+            p = Path(filename)
+
+            if p.exists():
+
+                with open(p, "a", encoding="utf-8") as f:
+                    f.write(" " + append_data)
+
+                st.success("Content Added Successfully")
+
+            else:
+
+                st.error("File not found.")
+
+# ---------------- Delete ----------------
+elif menu == "Delete":
+
+    st.header("Delete File")
+
+    filename = st.text_input("Enter File Name")
+
+    if st.button("Delete File"):
+
+        p = Path(filename)
+
+        if p.exists():
+
             os.remove(p)
 
-            print("FILE DELETED SUCCESSFULLY") 
+            st.success("File Deleted Successfully")
 
         else:
-            print("No Such File Exists")    
 
-    except Exception as err:
-        print(f"An Error Occured As {err}")         
-
-
-print("Press 1 for creating a file ")
-print("Press 2 for reading a file ")
-print("Press 3 for updating a file ")
-print("Press 4 for deleting a file ")
-
-check = input("Enter Your Response :- ")
-
-if check == "1":
-    createfile()
-
-if check == "2":
-    readfile()    
-
-if check == "3":
-    updatingfile()
-
-if check == "4":
-    deletingfile()
+            st.error("File does not exist.")
